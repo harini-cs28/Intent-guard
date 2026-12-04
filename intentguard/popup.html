@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IntentGuard</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup-shell">
+    <header class="popup-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="assets/intentguard-logo.png" class="popup-logo" alt="IntentGuard logo" width="44" height="44">
+        </div>
+        <div>
+          <h1>IntentGuard</h1>
+          <p>Web Intent Security</p>
+        </div>
+      </div>
+      <label class="ig-switch" title="Master Protection ON/OFF">
+        <input type="checkbox" id="enabled" checked>
+        <span class="ig-switch-track"></span>
+      </label>
+    </header>
+
+    <section class="status-banner" id="statusBanner">
+      <div class="status-icon" id="statusIcon"></div>
+      <div class="status-copy">
+        <strong id="statusTitle">You're Protected</strong>
+        <small id="statusSubtitle">Active shields guarding this tab</small>
+      </div>
+      <span class="status-badge ig-pill ig-pill-success" id="statusBadge">Active</span>
+    </section>
+
+    <section class="site-bar">
+      <div class="site-left">
+        <span class="site-icon" id="siteIcon"></span>
+        <div class="site-meta">
+          <small>Current website</small>
+          <strong id="siteHost">—</strong>
+        </div>
+      </div>
+      <span class="site-trust-badge ig-pill ig-pill-primary hidden" id="siteTrustBadge">Trusted</span>
+    </section>
+
+    <section id="alert" class="alert-banner hidden">
+      <div class="alert-top">
+        <span class="alert-icon" id="alertIcon"></span>
+        <div>
+          <strong>Unexpected Redirect Flagged</strong>
+          <p id="alertText"></p>
+        </div>
+      </div>
+      <button id="recover" class="ig-btn ig-btn-danger-outline recover-btn" type="button">Return to Previous Page</button>
+    </section>
+
+    <section class="kpi-row">
+      <div class="kpi-card">
+        <span class="kpi-label">Pop-ups blocked</span>
+        <strong class="kpi-value" id="popupsBlockedCount">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Suspicious redirects</span>
+        <strong class="kpi-value" id="redirectsBlockedCount">0</strong>
+      </div>
+    </section>
+
+    <section class="quick-card">
+      <div class="section-head">
+        <h2>Quick Protection</h2>
+        <span class="accent-badge">Silent</span>
+      </div>
+      <div class="quick-row">
+        <span>Video Pop-up Guard</span>
+        <label class="ig-switch small-switch">
+          <input type="checkbox" id="videoPopupProtection" checked>
+          <span class="ig-switch-track"></span>
+        </label>
+      </div>
+      <div class="quick-row">
+        <span>Pop-under Protection</span>
+        <label class="ig-switch small-switch">
+          <input type="checkbox" id="popunderProtection" checked>
+          <span class="ig-switch-track"></span>
+        </label>
+      </div>
+      <div class="quick-row">
+        <span>Silent Blocking Mode</span>
+        <label class="ig-switch small-switch">
+          <input type="checkbox" id="silentMode" checked>
+          <span class="ig-switch-track"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="activity-card">
+      <div class="section-head">
+        <h2>Recent Activity</h2>
+        <button id="viewAllActivity" class="ig-btn ig-btn-ghost" type="button">View all</button>
+      </div>
+      <ul id="recentList" class="recent-list"></ul>
+      <p id="recentEmpty" class="empty-copy">No threats or overlays detected recently.</p>
+    </section>
+
+    <footer class="popup-footer">
+      <button id="openDashboard" class="dashboard-cta" type="button">
+        <span id="dashboardIcon"></span>
+        <span>Open Dashboard</span>
+      </button>
+    </footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

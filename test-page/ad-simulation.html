@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Simulated Destination Page</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: Arial, sans-serif;
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .box {
+      max-width: 480px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    code {
+      background: #1e293b;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Destination Page</h1>
+    <p id="details"></p>
+    <p>If this opened from a Close/Dismiss pop-under test, IntentGuard should close this tab automatically.</p>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const scenario = params.get("case") || "unknown";
+    document.getElementById("details").innerHTML = `Test case: <code>${scenario}</code>`;
+  </script>
+</body>
+</html>
+

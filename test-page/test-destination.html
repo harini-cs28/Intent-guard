@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IntentGuard Test Destination</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101426;
+      color: #F8FAFF;
+      padding: 24px;
+    }
+    .card {
+      width: min(560px, 100%);
+      background: #202944;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 20px 46px rgba(0,0,0,0.45);
+      text-align: center;
+    }
+    h1 { margin: 0 0 10px; font-size: 22px; }
+    p { margin: 0 0 8px; color: #B9C1D9; font-size: 14px; line-height: 1.5; }
+    code {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #101426;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #55B8FF;
+      font-size: 13px;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(69,230,196,0.15);
+      color: #45E6C4;
+      border: 1px solid rgba(69,230,196,0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Local Test Destination</h1>
+    <p id="case">Loading test case…</p>
+    <p>This is a harmless local page used only to verify IntentGuard popup and redirect protection. It is not an advertiser or a real external site.</p>
+    <div class="badge">IntentGuard test target</div>
+    <p style="margin-top:14px;font-size:12px;color:#8792AD;">If this tab was opened by a dismiss/close or video interaction, IntentGuard should close it automatically and keep the original page open.</p>
+    <code id="url"></code>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const testCase = params.get("case") || "unknown";
+    document.getElementById("case").textContent = "Test case: " + testCase;
+    document.getElementById("url").textContent = location.href;
+
+    // Local multi-hop redirect chain for the chain test (A -> B -> final). No external sites.
+    if (testCase === "chain-a") {
+      setTimeout(() => { location.href = "?case=chain-b"; }, 250);
+    } else if (testCase === "chain-b") {
+      setTimeout(() => { location.href = "?case=chain-final"; }, 250);
+    }
+  </script>
+</body>
+</html>

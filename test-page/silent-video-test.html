@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IntentGuard — Silent Video Pop-up Blocking Test Suite</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #FFF9F0;
+      color: #25213A;
+      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+    header p {
+      margin: 0;
+      color: #777487;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #EEE4D5;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(37, 33, 58, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    .card p.sub {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: #777487;
+    }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #141122;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #EEE4D5;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .vjs-control-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 48px;
+      background: linear-gradient(transparent, rgba(20, 17, 34, 0.88));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      z-index: 3;
+    }
+    .vjs-control-bar button {
+      background: #7650B5;
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vjs-control-bar input[type="range"] {
+      flex: 1;
+      accent-color: #DCA63C;
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #EEE4D5;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      background: #FFFFFF;
+      color: #25213A;
+    }
+    .btn.primary {
+      background: #7650B5;
+      border-color: #7650B5;
+      color: #FFFFFF;
+    }
+    .btn.gold {
+      background: #FDF5E3;
+      border-color: #F2D28B;
+      color: #9B6C17;
+    }
+    .btn.safe {
+      background: #E8F6EE;
+      border-color: #B7E4C9;
+      color: #168653;
+    }
+    .scenario-list {
+      display: grid;
+      gap: 10px;
+    }
+    .scenario {
+      padding: 12px;
+      border: 1px solid #EEE4D5;
+      border-radius: 12px;
+      background: #FFF9F0;
+    }
+    .scenario strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .scenario p {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      color: #777487;
+    }
+    .log-box {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      background: #FFF9F0;
+      border: 1px solid #EEE4D5;
+      border-radius: 12px;
+      padding: 12px;
+      height: 360px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .pass { color: #168653; font-weight: 700; }
+    .fail { color: #D94343; font-weight: 700; }
+    .info { color: #25213A; }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #F3EDFC;
+      color: #7650B5;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>IntentGuard — Silent Video Pop-up Blocking Test</h1>
+        <p>Tests silent prevention and immediate closing of ad tabs during video playback without modals or notifications.</p>
+      </div>
+      <span class="pill" id="playbackBadge">Video: Playing</span>
+    </header>
+
+    <div class="grid">
+      <div>
+        <!-- Hostile Streaming Player Simulation (Scenarios 1, 2, 3, + Timeline) -->
+        <div class="card">
+          <h2>Hostile Streaming Player (Ad-Trap Enabled)</h2>
+          <p class="sub">Clicking the video, Play/Pause, Full Screen, or Timeline triggers an ad-tab attempt. IntentGuard must silently block it without pausing playback or showing dialogs.</p>
+
+          <div class="player-wrap" id="trapPlayerWrap">
+            <video id="trapVideo" autoplay muted playsinline></video>
+            <div class="vjs-control-bar" aria-label="Video player controls">
+              <button type="button" id="trapPlayBtn" aria-label="Play or Pause">Pause</button>
+              <input type="range" id="trapTimeline" min="0" max="100" value="25" aria-label="Video timeline">
+              <button type="button" id="trapFullscreenBtn" aria-label="Fullscreen">Full Screen</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn gold" id="toggleTrapMethodBtn">Trap Method: window.open()</button>
+            <button type="button" class="btn" id="triggerAnchorTrapBtn">Test Programmatic a.click() on Video</button>
+          </div>
+        </div>
+
+        <!-- Scenario 5: Clean Safe Video Player (No Ad Attempt) -->
+        <div class="card">
+          <h2>Scenario 5: Clean Video Player (No Popup Attempt)</h2>
+          <p class="sub">Clicking this video player only toggles playback and does not attempt any tab creation. Zero false alerts or blocks should occur.</p>
+          <div class="player-wrap">
+            <video id="cleanVideo" autoplay muted playsinline></video>
+            <div class="vjs-control-bar" aria-label="Clean player controls">
+              <button type="button" id="cleanPlayBtn" aria-label="Play or Pause">Pause</button>
+              <input type="range" id="cleanTimeline" min="0" max="100" value="40" aria-label="Seek timeline">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <!-- Scenario 4 & Verification Log -->
+        <div class="card">
+          <h2>Scenario 4: Legitimate External Links</h2>
+          <div class="scenario-list">
+            <div class="scenario">
+              <strong>User-Requested External Link (target="_blank")</strong>
+              <p>Normal link clicked intentionally by user. Must open cleanly and remain open.</p>
+              <a class="btn safe" id="legitLocalLink" href="ad-simulation.html?case=legitimate-link" target="_blank" rel="noopener">Open Legitimate Local Tab</a>
+              <a class="btn primary" id="legitExternalLink" href="https://example.com" target="_blank" rel="noopener" style="margin-top:6px;">Open example.com (External)</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Silent-Blocking Verification Log</h2>
+          <p class="sub">Verifies whether <code>window.open()</code> returned <code>null</code> (prevented pre-creation) or was closed immediately via Chrome Tabs API.</p>
+          <div class="log-box" id="logBox"></div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="clearLogBtn">Clear Log</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logBox = document.getElementById("logBox");
+    const playbackBadge = document.getElementById("playbackBadge");
+    let useProgrammaticAnchor = false;
+
+    function log(msg, cls = "info") {
+      const div = document.createElement("div");
+      div.className = cls;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      logBox.append(div);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function attachAnimatedCanvas(videoEl, label) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext("2d");
+      let tick = 0;
+
+      function render() {
+        if (!videoEl.paused) tick += 1;
+        ctx.fillStyle = "#141122";
+        ctx.fillRect(0, 0, 640, 360);
+        ctx.fillStyle = "#25213A";
+        ctx.fillRect(20, 20, 600, 320);
+
+        const x = 80 + ((tick * 4) % 480);
+        ctx.fillStyle = "#DCA63C";
+        ctx.beginPath();
+        ctx.arc(x, 175, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFF9F0";
+        ctx.font = "bold 20px Arial";
+        ctx.fillText(label, 38, 64);
+        ctx.fillStyle = "#F2D28B";
+        ctx.font = "14px Arial";
+        ctx.fillText(`Frame ${tick} · ${videoEl.paused ? "PAUSED" : "PLAYING"}`, 38, 308);
+        requestAnimationFrame(render);
+      }
+      render();
+
+      if (typeof canvas.captureStream === "function") {
+        videoEl.srcObject = canvas.captureStream(30);
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    const trapVideo = document.getElementById("trapVideo");
+    const cleanVideo = document.getElementById("cleanVideo");
+    attachAnimatedCanvas(trapVideo, "Hostile Stream Player (Trap Active)");
+    attachAnimatedCanvas(cleanVideo, "Clean Video Player (No Ads)");
+
+    function updatePlaybackBadge() {
+      playbackBadge.textContent = `Video: ${trapVideo.paused ? "Paused" : "Playing"}`;
+    }
+    trapVideo.addEventListener("play", updatePlaybackBadge);
+    trapVideo.addEventListener("pause", updatePlaybackBadge);
+
+    function attemptAdPopup(scenarioName, caseSlug) {
+      const url = `ad-simulation.html?case=${caseSlug}`;
+      if (useProgrammaticAnchor) {
+        log(`${scenarioName}: Triggering programmatic a.click() -> ${url}`);
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        log(`${scenarioName}: Programmatic anchor dispatched (confirm no new tab stays open).`, "info");
+        return;
+      }
+
+      log(`${scenarioName}: Calling window.open('${url}', '_blank')`);
+      const win = window.open(url, "_blank");
+      if (win === null) {
+        log(`${scenarioName}: PASS — Prevented synchronously by page_guard before tab creation!`, "pass");
+        return;
+      }
+      for (const delay of [300, 1200, 2200]) {
+        setTimeout(() => {
+          if (win.closed) {
+            log(`${scenarioName} (${delay}ms): PASS — Unwanted tab was closed silently.`, "pass");
+          } else if (delay === 2200) {
+            log(`${scenarioName} (${delay}ms): FAIL — Advertisement tab remained open.`, "fail");
+          }
+        }, delay);
+      }
+    }
+
+    // Scenario 1: Clicking video player opens ad tab
+    trapVideo.addEventListener("click", () => {
+      if (trapVideo.paused) trapVideo.play().catch(() => {});
+      else trapVideo.pause();
+      document.getElementById("trapPlayBtn").textContent = trapVideo.paused ? "Play" : "Pause";
+      attemptAdPopup("Scenario 1 (Video Click)", "video-player-click");
+    });
+
+    // Scenario 2: Clicking Play/Pause opens ad tab
+    document.getElementById("trapPlayBtn").addEventListener("click", () => {
+      if (trapVideo.paused) {
+        trapVideo.play().catch(() => {});
+        document.getElementById("trapPlayBtn").textContent = "Pause";
+      } else {
+        trapVideo.pause();
+        document.getElementById("trapPlayBtn").textContent = "Play";
+      }
+      attemptAdPopup("Scenario 2 (Play/Pause)", "play-pause-click");
+    });
+
+    // Scenario 3: Clicking Full Screen opens ad tab
+    document.getElementById("trapFullscreenBtn").addEventListener("click", () => {
+      const wrap = document.getElementById("trapPlayerWrap");
+      if (!document.fullscreenElement && wrap.requestFullscreen) {
+        wrap.requestFullscreen().catch(() => {});
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      attemptAdPopup("Scenario 3 (Full Screen)", "fullscreen-click");
+    });
+
+    // Timeline scrub trap
+    document.getElementById("trapTimeline").addEventListener("click", () => {
+      attemptAdPopup("Timeline Seek", "timeline-click");
+    });
+
+    document.getElementById("toggleTrapMethodBtn").addEventListener("click", e => {
+      useProgrammaticAnchor = !useProgrammaticAnchor;
+      e.target.textContent = useProgrammaticAnchor
+        ? "Trap Method: Programmatic a.click()"
+        : "Trap Method: window.open()";
+    });
+
+    document.getElementById("triggerAnchorTrapBtn").addEventListener("click", () => {
+      const prev = useProgrammaticAnchor;
+      useProgrammaticAnchor = true;
+      trapVideo.click();
+      useProgrammaticAnchor = prev;
+    });
+
+    // Scenario 5: Clean video player (no popup)
+    cleanVideo.addEventListener("click", () => {
+      if (cleanVideo.paused) cleanVideo.play().catch(() => {});
+      else cleanVideo.pause();
+      document.getElementById("cleanPlayBtn").textContent = cleanVideo.paused ? "Play" : "Pause";
+      log("Scenario 5 (Clean Video Click): Playback toggled, no popup triggered. PASS.", "pass");
+    });
+
+    document.getElementById("cleanPlayBtn").addEventListener("click", () => {
+      if (cleanVideo.paused) cleanVideo.play().catch(() => {});
+      else cleanVideo.pause();
+      document.getElementById("cleanPlayBtn").textContent = cleanVideo.paused ? "Play" : "Pause";
+      log("Scenario 5 (Clean Play/Pause): Playback toggled cleanly. PASS.", "pass");
+    });
+
+    // Scenario 4: Legitimate link logging
+    document.getElementById("legitLocalLink").addEventListener("click", () => {
+      log("Scenario 4: Clicked legitimate local external link -> should open and stay open.", "info");
+    });
+    document.getElementById("legitExternalLink").addEventListener("click", () => {
+      log("Scenario 4: Clicked legitimate external link (example.com) -> should open and stay open.", "info");
+    });
+
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      logBox.innerHTML = "";
+    });
+
+    log("Silent Video Pop-up Test ready. Try Scenarios 1–5 and inspect IntentGuard Dashboard stats.");
+  </script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IntentGuard Pop-under Trap Protection — Test Suite</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+    header p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .vjs-control-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      z-index: 2;
+    }
+    .vjs-control-bar button {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .vjs-control-bar input[type="range"] {
+      flex: 1;
+      accent-color: #3b82f6;
+    }
+    .ad-popup {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .ad-popup.hidden {
+      display: none;
+    }
+    .ad-card {
+      position: relative;
+      width: min(360px, 92%);
+      background: #fff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    }
+    .ad-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .ad-card p {
+      margin: 0 0 14px;
+      color: #475569;
+      font-size: 13px;
+    }
+    .ad-close-x {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn.secondary { background: #334155; color: #e2e8f0; }
+    .btn.warn { background: #b45309; color: #fff; }
+    .btn.danger { background: #dc2626; color: #fff; }
+    .btn.safe { background: #16a34a; color: #fff; }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .suspicious-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      opacity: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .suspicious-overlay.hidden {
+      display: none;
+    }
+    .test-item {
+      padding: 10px 0;
+      border-top: 1px solid #334155;
+    }
+    .test-item:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .test-item p {
+      margin: 4px 0 8px;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .log {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+    .info { color: #93c5fd; }
+    .benign-modal {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .benign-modal.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>IntentGuard — Pop-under Trap Protection Test Page</h1>
+      <p>Simulates KissKH-style video streaming ad popups, delayed about:blank redirects, deceptive video overlays, and legitimate navigation.</p>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>1. Video Player &amp; Ad Popup Trap Simulation</h2>
+          <div class="player-wrap" id="playerWrap">
+            <video id="demoVideo" autoplay muted playsinline></video>
+
+            <!-- Legitimate player controls (must NOT be flagged or removed) -->
+            <div class="vjs-control-bar" aria-label="Video player controls">
+              <button type="button" id="playToggle">Pause</button>
+              <input type="range" min="0" max="100" value="35" aria-label="Seek timeline">
+              <button type="button" id="muteToggle">Unmute</button>
+            </div>
+
+            <!-- Toggleable transparent click-hijack overlay over the video & controls -->
+            <div id="transparentOverlay" class="suspicious-overlay hidden" title="Transparent ad trap"></div>
+
+            <!-- Simulated Ad Popup over video -->
+            <div id="adPopup" class="ad-popup">
+              <div class="ad-card">
+                <button type="button" id="adCloseX" class="ad-close-x" aria-label="Close ad">×</button>
+                <h3>Sponsored Stream Offer</h3>
+                <p>Click Close (×) or "Close Ad". A hostile site tries to open an unwanted ad tab while keeping this video page open.</p>
+                <div class="btn-row">
+                  <button type="button" id="adCloseBtn" class="btn danger">Close Ad</button>
+                  <button type="button" id="adSkipDelayedBtn" class="btn warn">Skip Ad (Delayed 900ms)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="reopenAdBtn" class="btn">Show Ad Popup Again</button>
+            <button type="button" id="toggleOverlayBtn" class="btn secondary">Toggle Transparent Video Overlay</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Additional Pop-under &amp; Navigation Scenarios</h2>
+
+          <div class="test-item">
+            <strong>Delayed <code>about:blank</code> Navigation</strong>
+            <p>Opens <code>about:blank</code> on Dismiss click, then redirects it after 500ms.</p>
+            <button type="button" id="delayedBlankBtn" class="btn danger" data-dismiss="modal">Dismiss (about:blank → redirect)</button>
+          </div>
+
+          <div class="test-item">
+            <strong>Same-Tab Redirect After Dismiss</strong>
+            <p>Dismiss click navigates the current tab to an unrelated site. IntentGuard should detect the unexpected redirect and restore this original page.</p>
+            <button type="button" id="sameTabRedirectBtn" class="btn danger" data-dismiss="modal">Dismiss (same-tab redirect)</button>
+          </div>
+
+          <div class="test-item">
+            <strong>Multiple Rapid Pop-ups</strong>
+            <p>Clicking Close spawns 2 ad tabs at once. Both should be closed.</p>
+            <button type="button" id="multiPopupBtn" class="btn danger">Close (Double Pop-under)</button>
+          </div>
+
+          <div class="test-item">
+            <strong>Benign Close Button (No Tab Opened)</strong>
+            <p>Should close the notice cleanly without triggering any false-positive alert.</p>
+            <div class="btn-row">
+              <button type="button" id="showBenignBtn" class="btn secondary">Show Benign Notice</button>
+            </div>
+            <div id="benignModal" class="benign-modal">
+              <span>Cookie preferences saved.</span>
+              <button type="button" id="closeBenignBtn" class="btn safe">Close</button>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <strong>Legitimate Links &amp; Ordinary Navigation</strong>
+            <p>Normal external/new-tab links and same-tab links must NEVER be blocked.</p>
+            <div class="btn-row">
+              <a id="normalNewTabLink" class="btn safe" href="ad-simulation.html?case=legit-new-tab" target="_blank" rel="noopener">Open Normal New Tab Link</a>
+              <a id="normalSameTabLink" class="btn secondary" href="ad-simulation.html?case=ordinary-same-tab">Ordinary Same-Tab Navigation</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Live Test Verification Log</h2>
+          <p style="margin:0 0 10px;color:#94a3b8;font-size:12.5px;">
+            Tracks <code>window.open()</code> return handles and checks <code>tab.closed</code> after IntentGuard runs.
+            Original page URL: <code id="originUrl"></code>
+          </p>
+          <div id="log" class="log"></div>
+          <div class="btn-row">
+            <button type="button" id="clearLogBtn" class="btn secondary">Clear Log</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById("log");
+    document.getElementById("originUrl").textContent = location.href;
+
+    function addLog(message, level = "info") {
+      const line = document.createElement("div");
+      line.className = level;
+      const time = new Date().toLocaleTimeString();
+      line.textContent = `[${time}] ${message}`;
+      logEl.append(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    // Generate an animated canvas stream for the <video> element so it works offline.
+    (function initDemoVideo() {
+      const video = document.getElementById("demoVideo");
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext("2d");
+      let frame = 0;
+
+      function draw() {
+        frame += 1;
+        ctx.fillStyle = "#0b132b";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, "#1d4ed8");
+        grad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = grad;
+        ctx.fillRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+        const x = 100 + ((frame * 3) % 440);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(x, 180, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 22px Arial";
+        ctx.fillText("IntentGuard Demo Stream Player", 145, 95);
+        ctx.font = "15px Arial";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(`Frame #${frame} · Original video stays uninterrupted`, 145, 280);
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+      if (typeof canvas.captureStream === "function") {
+        video.srcObject = canvas.captureStream(30);
+        video.play().catch(() => {});
+      }
+
+      document.getElementById("playToggle").addEventListener("click", () => {
+        if (video.paused) {
+          video.play().catch(() => {});
+          document.getElementById("playToggle").textContent = "Pause";
+        } else {
+          video.pause();
+          document.getElementById("playToggle").textContent = "Play";
+        }
+      });
+
+      document.getElementById("muteToggle").addEventListener("click", () => {
+        video.muted = !video.muted;
+        document.getElementById("muteToggle").textContent = video.muted ? "Unmute" : "Mute";
+      });
+    })();
+
+    function monitorOpenedWindow(win, label, expectClosed) {
+      if (!win) {
+        addLog(`${label}: Browser popup blocker blocked window.open() directly.`, "info");
+        return;
+      }
+      const checkAt = delay => {
+        setTimeout(() => {
+          if (win.closed) {
+            addLog(
+              `${label} (${delay}ms): Tab is CLOSED. ${expectClosed ? "PASS (Pop-under blocked!)" : "UNEXPECTED CLOSE"}`,
+              expectClosed ? "pass" : "fail"
+            );
+          } else if (delay === 2200) {
+            addLog(
+              `${label} (${delay}ms): Tab is still OPEN. ${expectClosed ? "FAIL (Tab was not closed)" : "PASS (Normal tab preserved)"}`,
+              expectClosed ? "fail" : "pass"
+            );
+          }
+        }, delay);
+      };
+      checkAt(400);
+      checkAt(1200);
+      checkAt(2200);
+    }
+
+    function triggerImmediatePopunder(sourceLabel) {
+      document.getElementById("adPopup").classList.add("hidden");
+      addLog(`${sourceLabel}: Clicked Close -> attempting window.open('ad-simulation.html?case=immediate')`);
+      const popup = window.open("ad-simulation.html?case=immediate", "_blank");
+      monitorOpenedWindow(popup, sourceLabel, true);
+    }
+
+    document.getElementById("adCloseX").addEventListener("click", () => {
+      triggerImmediatePopunder("Ad Close (×)");
+    });
+
+    document.getElementById("adCloseBtn").addEventListener("click", () => {
+      triggerImmediatePopunder("Ad Close Button");
+    });
+
+    document.getElementById("adSkipDelayedBtn").addEventListener("click", () => {
+      document.getElementById("adPopup").classList.add("hidden");
+      addLog("Skip Ad: Clicked -> scheduling delayed window.open() in 900ms...");
+      setTimeout(() => {
+        const popup = window.open("ad-simulation.html?case=delayed-900ms", "_blank");
+        monitorOpenedWindow(popup, "Delayed Popup (900ms)", true);
+      }, 900);
+    });
+
+    document.getElementById("reopenAdBtn").addEventListener("click", () => {
+      document.getElementById("adPopup").classList.remove("hidden");
+      addLog("Re-opened simulated ad popup over video.");
+    });
+
+    document.getElementById("toggleOverlayBtn").addEventListener("click", () => {
+      const overlay = document.getElementById("transparentOverlay");
+      overlay.classList.toggle("hidden");
+      addLog(
+        overlay.classList.contains("hidden")
+          ? "Transparent video overlay hidden."
+          : "Transparent clickable overlay placed over video & controls (IntentGuard should warn)."
+      );
+    });
+
+    document.getElementById("transparentOverlay").addEventListener("click", () => {
+      addLog("Clicked transparent video overlay -> opening ad tab...");
+      window.open("ad-simulation.html?case=video-overlay", "_blank");
+    });
+
+    document.getElementById("delayedBlankBtn").addEventListener("click", () => {
+      addLog("Dismiss: Opening about:blank tab, redirecting in 500ms...");
+      const popup = window.open("about:blank", "_blank");
+      setTimeout(() => {
+        if (popup && !popup.closed) {
+          popup.location.href = new URL("ad-simulation.html?case=delayed-about-blank", location.href).href;
+          addLog("Redirected about:blank tab to ad-simulation.html");
+        }
+      }, 500);
+      monitorOpenedWindow(popup, "Delayed about:blank", true);
+    });
+
+    document.getElementById("sameTabRedirectBtn").addEventListener("click", () => {
+      addLog("Dismiss: Navigating THIS tab to an unrelated site (same-tab redirect)...");
+      addLog("IntentGuard should detect the unexpected redirect and restore this page.", "info");
+      setTimeout(() => {
+        location.href = new URL("ad-simulation.html?case=same-tab-redirect", location.href).href;
+      }, 300);
+    });
+
+    document.getElementById("multiPopupBtn").addEventListener("click", () => {
+      addLog("Close (Double Pop-under): Attempting to open 2 tabs...");
+      const p1 = window.open("ad-simulation.html?case=multi-1", "_blank");
+      const p2 = window.open("ad-simulation.html?case=multi-2", "_blank");
+      monitorOpenedWindow(p1, "Rapid Popup #1", true);
+      monitorOpenedWindow(p2, "Rapid Popup #2", true);
+    });
+
+    document.getElementById("showBenignBtn").addEventListener("click", () => {
+      document.getElementById("benignModal").classList.remove("hidden");
+    });
+
+    document.getElementById("closeBenignBtn").addEventListener("click", () => {
+      document.getElementById("benignModal").classList.add("hidden");
+      addLog("Benign Close clicked -> no tab opened. PASS if no false alert appears.", "pass");
+    });
+
+    document.getElementById("normalNewTabLink").addEventListener("click", () => {
+      addLog("Normal link clicked (target=_blank) -> IntentGuard should allow this new tab.", "info");
+    });
+
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      logEl.innerHTML = "";
+    });
+
+    addLog("Test page ready. Click Close (×) on the video popup to test Pop-under Trap Protection.");
+  </script>
+</body>
+</html>
+

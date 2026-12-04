@@ -1,0 +1,451 @@
+/* IntentGuard Design System — Aurora Prism Premium Cyber Security */
+:root {
+  /* Core Backgrounds */
+  --bg-main: #101426;
+  --bg-secondary: #191F38;
+  --bg-tertiary: #202944;
+  --bg-sidebar: #151B30;
+
+  /* Glass Surfaces */
+  --glass-surface: rgba(255, 255, 255, 0.06);
+  --glass-surface-strong: rgba(255, 255, 255, 0.09);
+  --glass-surface-hover: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-hover: rgba(255, 255, 255, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  /* Accents */
+  --accent-primary: #45E6C4;
+  --accent-primary-dim: rgba(69, 230, 196, 0.15);
+  --accent-primary-glow: rgba(69, 230, 196, 0.35);
+  --accent-secondary: #A78BFA;
+  --accent-secondary-dim: rgba(167, 139, 250, 0.15);
+  --accent-secondary-glow: rgba(167, 139, 250, 0.38);
+  --accent-highlight: #55B8FF;
+  --accent-highlight-dim: rgba(85, 184, 255, 0.15);
+  --accent-highlight-glow: rgba(85, 184, 255, 0.38);
+
+  /* Aurora Prism named accents */
+  --mint: #45E6C4;
+  --violet: #A78BFA;
+  --blue: #55B8FF;
+  --cyan: #55B8FF;
+  --pink: #F472B6;
+  --orange: #FFAD70;
+  --gold: #FFD166;
+  --mint-dim: rgba(69, 230, 196, 0.15);
+  --violet-dim: rgba(167, 139, 250, 0.15);
+  --blue-dim: rgba(85, 184, 255, 0.15);
+  --pink-dim: rgba(244, 114, 182, 0.15);
+  --orange-dim: rgba(255, 173, 112, 0.15);
+  --gold-dim: rgba(255, 209, 102, 0.15);
+  --pink-glow: rgba(244, 114, 182, 0.35);
+  --orange-glow: rgba(255, 173, 112, 0.35);
+
+  /* Status Colors */
+  --success: #35D69A;
+  --success-dim: rgba(53, 214, 154, 0.15);
+  --success-glow: rgba(53, 214, 154, 0.4);
+  --warning: #FFAD70;
+  --warning-dim: rgba(255, 173, 112, 0.15);
+  --warning-glow: rgba(255, 173, 112, 0.4);
+  --danger: #FF647C;
+  --danger-dim: rgba(255, 100, 124, 0.15);
+  --danger-glow: rgba(255, 100, 124, 0.4);
+
+  /* Text */
+  --text-primary: #F8FAFF;
+  --text-secondary: #B9C1D9;
+  --text-muted: #8792AD;
+
+  /* Colored glass border highlights */
+  --glass-border-violet: rgba(167, 139, 250, 0.22);
+  --glass-border-cyan: rgba(85, 184, 255, 0.22);
+  --glass-border-mint: rgba(69, 230, 196, 0.22);
+  --glass-border-pink: rgba(244, 114, 182, 0.22);
+  --glass-border-orange: rgba(255, 173, 112, 0.22);
+
+  /* Shadows */
+  --shadow-glass: 0 20px 46px rgba(0, 0, 0, 0.45);
+  --shadow-glass-sm: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-glass-lg: 0 32px 64px rgba(0, 0, 0, 0.55);
+  --shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+  /* Radius */
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.22s ease;
+  --transition-slow: 0.35s ease;
+
+  /* Legacy aliases for popup compatibility */
+  --bg-cream: var(--bg-secondary);
+  --bg-card: var(--glass-surface);
+  --bg-subtle: var(--bg-tertiary);
+  --gold-primary: var(--accent-primary);
+  --gold-secondary: var(--accent-primary-dim);
+  --gold-soft: var(--accent-primary-dim);
+  --purple-primary: var(--accent-secondary);
+  --purple-hover: #8E7CF5;
+  --purple-light: var(--accent-secondary-dim);
+  --text-main: var(--text-primary);
+  --success-bg: var(--success-dim);
+  --warning-bg: var(--warning-dim);
+  --danger-bg: var(--danger-dim);
+  --border: var(--glass-border);
+  --shadow-sm: var(--shadow-glass-sm);
+  --shadow-md: var(--shadow-glass);
+  --radius-card: var(--radius-lg);
+  --radius-sm: var(--radius-sm);
+  --font-sans: var(--font-body);
+}
+
+/* Light theme — applied via [data-theme="light"] on <html> */
+[data-theme="light"] {
+  --bg-main: #F3F6FC;
+  --bg-secondary: #EAF0F8;
+  --bg-tertiary: #E2EAF4;
+  --bg-sidebar: #FFFFFF;
+
+  --glass-surface: rgba(16, 24, 39, 0.04);
+  --glass-surface-strong: rgba(16, 24, 39, 0.06);
+  --glass-surface-hover: rgba(16, 24, 39, 0.09);
+  --glass-border: rgba(16, 24, 39, 0.12);
+  --glass-border-hover: rgba(16, 24, 39, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  --accent-primary: #16866E;
+  --accent-primary-dim: rgba(22, 134, 110, 0.12);
+  --accent-primary-glow: rgba(22, 134, 110, 0.28);
+  --accent-secondary: #7955D9;
+  --accent-secondary-dim: rgba(121, 85, 217, 0.12);
+  --accent-secondary-glow: rgba(121, 85, 217, 0.3);
+  --accent-highlight: #2563EB;
+  --accent-highlight-dim: rgba(37, 99, 235, 0.12);
+  --accent-highlight-glow: rgba(37, 99, 235, 0.3);
+
+  --mint: #16866E;
+  --violet: #7955D9;
+  --blue: #2563EB;
+  --cyan: #2563EB;
+  --pink: #DB2777;
+  --orange: #EA580C;
+  --gold: #CA8A04;
+  --mint-dim: rgba(22, 134, 110, 0.12);
+  --violet-dim: rgba(121, 85, 217, 0.12);
+  --blue-dim: rgba(37, 99, 235, 0.12);
+  --pink-dim: rgba(219, 39, 119, 0.12);
+  --orange-dim: rgba(234, 88, 12, 0.12);
+  --gold-dim: rgba(202, 138, 4, 0.12);
+  --pink-glow: rgba(219, 39, 119, 0.28);
+  --orange-glow: rgba(234, 88, 12, 0.28);
+
+  --success: #16866E;
+  --success-dim: rgba(22, 134, 110, 0.12);
+  --success-glow: rgba(22, 134, 110, 0.28);
+  --warning: #CA8A04;
+  --warning-dim: rgba(202, 138, 4, 0.14);
+  --warning-glow: rgba(202, 138, 4, 0.3);
+  --danger: #DC2626;
+  --danger-dim: rgba(220, 38, 38, 0.12);
+  --danger-glow: rgba(220, 38, 38, 0.28);
+
+  --text-primary: #17243B;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+
+  --glass-border-violet: rgba(121, 85, 217, 0.22);
+  --glass-border-cyan: rgba(37, 99, 235, 0.22);
+  --glass-border-mint: rgba(22, 134, 110, 0.22);
+  --glass-border-pink: rgba(219, 39, 119, 0.22);
+  --glass-border-orange: rgba(234, 88, 12, 0.22);
+
+  --shadow-glass: 0 20px 46px rgba(15, 23, 42, 0.12);
+  --shadow-glass-sm: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-glass-lg: 0 32px 64px rgba(15, 23, 42, 0.16);
+  --shadow-inner: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* Glass Card Base */
+.ig-card {
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass-sm);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base), background var(--transition-base);
+}
+
+.ig-card:hover {
+  border-color: var(--glass-border-hover);
+  background: var(--glass-surface-hover);
+}
+
+/* Toggle Switch */
+.ig-switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.ig-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.ig-switch-track {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ig-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ig-switch input:checked + .ig-switch-track {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.ig-switch input:checked + .ig-switch-track::after {
+  transform: translateX(18px);
+}
+
+.ig-switch input:focus-visible + .ig-switch-track {
+  box-shadow: 0 0 0 3px var(--accent-primary-dim);
+}
+
+/* Small Switch Variant */
+.small-switch .ig-switch-track::after {
+  width: 14px;
+  height: 14px;
+  top: 3px;
+  left: 3px;
+}
+
+.small-switch input:checked + .ig-switch-track::after {
+  transform: translateX(16px);
+}
+
+/* Buttons */
+.ig-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform 0.1s ease, box-shadow var(--transition-fast);
+}
+
+.ig-btn:active {
+  transform: translateY(1px);
+}
+
+.ig-btn-primary {
+  background: linear-gradient(135deg, var(--accent-primary), #38D0B0);
+  color: #0A1A16;
+  box-shadow: 0 3px 10px var(--accent-primary-glow);
+}
+
+.ig-btn-primary:hover {
+  background: linear-gradient(135deg, #58E4C8, #42D8B8);
+}
+
+.ig-btn-secondary {
+  background: var(--glass-surface);
+  color: var(--text-primary);
+  border-color: var(--glass-border);
+}
+
+.ig-btn-secondary:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-dim);
+}
+
+.ig-btn-ghost {
+  background: transparent;
+  color: var(--accent-secondary);
+  padding: 5px 8px;
+}
+
+.ig-btn-ghost:hover {
+  background: var(--accent-secondary-dim);
+}
+
+.ig-btn-danger-outline {
+  background: var(--glass-surface);
+  color: var(--danger);
+  border-color: rgba(255, 100, 124, 0.3);
+}
+
+.ig-btn-danger-outline:hover {
+  background: var(--danger-dim);
+}
+
+/* Badges / Pills */
+.ig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.ig-pill-success {
+  background: var(--success-dim);
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+.ig-pill-warning {
+  background: var(--warning-dim);
+  color: var(--warning);
+  border: 1px solid var(--warning);
+}
+
+.ig-pill-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.ig-pill-primary {
+  background: var(--accent-primary-dim);
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-primary);
+}
+
+.ig-pill-secondary {
+  background: var(--accent-secondary-dim);
+  color: var(--accent-secondary);
+  border: 1px solid var(--accent-secondary);
+}
+
+/* Inputs */
+.ig-input,
+.ig-select {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: var(--glass-surface);
+  color: var(--text-primary);
+  padding: 9px 12px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.ig-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ig-input:focus,
+.ig-select:focus {
+  border-color: var(--accent-primary);
+  background: var(--glass-surface-hover);
+  box-shadow: 0 0 0 3px var(--accent-primary-dim);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Vibrant Aurora typography helpers */
+.ig-gradient-text {
+  background: linear-gradient(100deg, var(--mint) 0%, var(--cyan) 45%, var(--violet) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.ig-glow-mint {
+  box-shadow: 0 0 0 1px var(--accent-primary-dim), 0 0 22px var(--accent-primary-glow);
+}
+
+.ig-glow-violet {
+  box-shadow: 0 0 0 1px var(--accent-secondary-dim), 0 0 22px var(--accent-secondary-glow);
+}
+
+.ig-glow-cyan {
+  box-shadow: 0 0 0 1px var(--accent-highlight-dim), 0 0 22px var(--accent-highlight-glow);
+}
+
+.ig-glow-pink {
+  box-shadow: 0 0 0 1px var(--pink-dim), 0 0 22px var(--pink-glow);
+}

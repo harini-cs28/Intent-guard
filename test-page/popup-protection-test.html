@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IntentGuard Popup Protection — Local Test Page</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101426;
+      color: #F8FAFF;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { margin-bottom: 18px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; color: #B9C1D9; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: #202944;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .test { padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+    .test:first-of-type { border-top: 0; padding-top: 0; }
+    .test strong { display: block; margin-bottom: 4px; font-size: 14px; }
+    .test p { margin: 0 0 10px; font-size: 12.5px; color: #B9C1D9; line-height: 1.45; }
+    .expect { font-size: 12px; color: #8792AD; }
+    .expect b { color: #45E6C4; font-weight: 600; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      color: #F8FAFF;
+      background: #2a3556;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.safe { background: #1f7a5a; }
+    .btn.info { background: #2b5f8a; }
+    .btn.warn { background: #8a5a2b; }
+    .btn.danger { background: #a83b52; }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0b132b;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    video { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .log {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      background: #0b132b;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 12px;
+      height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #B9C1D9;
+    }
+    .log .pass { color: #45E6C4; }
+    .log .fail { color: #FF647C; }
+    .log .info { color: #55B8FF; }
+    .url { font-size: 12px; color: #8792AD; word-break: break-all; }
+    .note { font-size: 12px; color: #8792AD; margin-top: 8px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>IntentGuard — Popup Protection Test Page</h1>
+      <p>Harmless local tests for interaction-based popup and redirect protection. No external advertising domains are used.</p>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Test Cases</h2>
+
+          <div class="test">
+            <strong>1. Normal Link (must be ALLOWED)</strong>
+            <p>Opens a legitimate local page in a new tab via a normal anchor with <code>target="_blank"</code>.</p>
+            <div class="btn-row">
+              <a class="btn safe" id="normalLink" href="test-destination.html?case=normal-link" target="_blank" rel="noopener">Open Normal Link</a>
+            </div>
+            <p class="expect"><b>Expected:</b> New tab opens and stays open. No warning. Counters unchanged.</p>
+          </div>
+
+          <div class="test">
+            <strong>2. Click-triggered Popup (must be BLOCKED)</strong>
+            <p>A website button click opens a child tab immediately via <code>window.open</code>.</p>
+            <div class="btn-row">
+              <button class="btn danger" id="clickPopup">Open Popup on Click</button>
+            </div>
+            <p class="expect"><b>Expected:</b> Child tab is closed automatically. This page stays open. Pop-ups Blocked +1.</p>
+          </div>
+
+          <div class="test">
+            <strong>3. Delayed Popup (must be BLOCKED)</strong>
+            <p>A click schedules a child tab to open ~700ms later via <code>window.open</code>.</p>
+            <div class="btn-row">
+              <button class="btn warn" id="delayedPopup">Open Delayed Popup (700ms)</button>
+            </div>
+            <p class="expect"><b>Expected:</b> Child tab is closed after it opens. This page stays open. Pop-ups Blocked +1.</p>
+          </div>
+
+          <div class="test">
+            <strong>4. about:blank Popup (must be BLOCKED)</strong>
+            <p>A click opens <code>about:blank</code>, then navigates that child to a local destination after ~400ms.</p>
+            <div class="btn-row">
+              <button class="btn danger" id="blankPopup">Open about:blank → Destination</button>
+            </div>
+            <p class="expect"><b>Expected:</b> Child tab is closed after it navigates. This page stays open. Pop-ups Blocked +1.</p>
+          </div>
+
+          <div class="test">
+            <strong>5. Same-tab Redirect (should be DETECTED + RECOVERED)</strong>
+            <p>A dismiss-style button navigates THIS tab to a local destination after ~300ms.</p>
+            <div class="btn-row">
+              <button class="btn danger" id="sameTabRedirect">Simulate Same-tab Redirect</button>
+            </div>
+            <p class="expect"><b>Expected:</b> Redirect is flagged, then this original page is restored. Suspicious Redirects +1.</p>
+          </div>
+
+          <div class="test">
+            <strong>6. Download Button Popup (must be BLOCKED; download itself ALLOWED)</strong>
+            <p>A "Download" button click opens an unexpected child tab. A real file download is never blocked.</p>
+            <div class="btn-row">
+              <button class="btn warn" id="downloadPopup">Download Server 1 (opens child tab)</button>
+              <a class="btn safe" id="realDownload" href="test-destination.html?case=real-download" download="intentguard-test.txt">Legitimate Download</a>
+            </div>
+            <p class="expect"><b>Expected:</b> Child tab closed (Pop-ups Blocked +1); the legitimate download proceeds normally.</p>
+          </div>
+
+          <div class="test">
+            <strong>7. Multiple Child Tabs (all unwanted children BLOCKED)</strong>
+            <p>One click opens three child tabs at once.</p>
+            <div class="btn-row">
+              <button class="btn danger" id="multiTabs">Open 3 Child Tabs</button>
+            </div>
+            <p class="expect"><b>Expected:</b> All three child tabs closed; this page stays open; Pop-ups Blocked +3 (no duplicates).</p>
+          </div>
+
+          <div class="test">
+            <strong>8. Multi-domain Redirect Chain (DETECTED + RECOVERED)</strong>
+            <p>A dismiss click navigates this tab through local hop pages (A → B → final) after a short delay.</p>
+            <div class="btn-row">
+              <button class="btn danger" id="chainRedirect">Simulate Redirect Chain</button>
+            </div>
+            <p class="expect"><b>Expected:</b> Chain flagged, original page restored, Suspicious Redirects +1 (hops recorded once).</p>
+          </div>
+
+          <div class="test">
+            <strong>9. Intentional New Tab (must be ALLOWED)</strong>
+            <p>Opens a local page in a new tab via a normal link (also test Ctrl+Click / middle-click on it).</p>
+            <div class="btn-row">
+              <a class="btn safe" id="intentionalTab" href="test-destination.html?case=intentional-new-tab" target="_blank" rel="noopener">Open Intentional New Tab</a>
+            </div>
+            <p class="expect"><b>Expected:</b> Allowed, stays open, no warning, counters unchanged.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Video Player Interaction</h2>
+          <div class="player-wrap">
+            <video id="demoVideo" autoplay muted playsinline></video>
+          </div>
+          <p class="note">Clicking the video area is a video-player interaction. If a site opens a child tab from that click, IntentGuard should treat it as an unwanted popup.</p>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn info" id="videoPopup">Video Click → Open Child Tab</button>
+          </div>
+          <p class="expect"><b>Expected:</b> Child tab is closed. This page stays open. Pop-ups Blocked +1.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Verification Log</h2>
+          <p class="url">Original page URL: <span id="originUrl"></span></p>
+          <div id="log" class="log" style="margin-top:10px;"></div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn" id="clearLog">Clear Log</button>
+          </div>
+          <p class="note">Open the IntentGuard popup after each test to confirm the counters and Activity History. A blocked child tab should also show a short “blocked an unwanted tab” toast on this page.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById("log");
+    document.getElementById("originUrl").textContent = location.href;
+    const DEST = "test-destination.html";
+
+    function addLog(msg, level = "info") {
+      const line = document.createElement("div");
+      line.className = level;
+      line.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+      logEl.append(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function destUrl(caseName) {
+      return new URL(DEST + "?case=" + encodeURIComponent(caseName), location.href).href;
+    }
+
+    // Generate an animated canvas stream so the <video> works offline.
+    (function initVideo() {
+      const video = document.getElementById("demoVideo");
+      const canvas = document.createElement("canvas");
+      canvas.width = 640; canvas.height = 360;
+      const ctx = canvas.getContext("2d");
+      let f = 0;
+      function draw() {
+        f++;
+        ctx.fillStyle = "#0b132b"; ctx.fillRect(0, 0, 640, 360);
+        const g = ctx.createLinearGradient(0, 0, 640, 360);
+        g.addColorStop(0, "#2a3556"); g.addColorStop(1, "#0b132b");
+        ctx.fillStyle = g; ctx.fillRect(24, 24, 592, 312);
+        ctx.fillStyle = "#55B8FF";
+        ctx.beginPath(); ctx.arc(120 + ((f * 3) % 400), 180, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F8FAFF"; ctx.font = "bold 22px Inter, Arial";
+        ctx.fillText("IntentGuard Demo Player", 150, 100);
+        ctx.font = "15px Inter, Arial"; ctx.fillStyle = "#B9C1D9";
+        ctx.fillText("Frame #" + f + " · original page stays open", 150, 280);
+        requestAnimationFrame(draw);
+      }
+      draw();
+      if (typeof canvas.captureStream === "function") {
+        video.srcObject = canvas.captureStream(30);
+        video.play().catch(() => {});
+      }
+    })();
+
+    function monitor(win, label) {
+      if (!win) { addLog(label + ": window.open returned null (already blocked).", "pass"); return; }
+      [300, 1000, 2200].forEach(delay => {
+        setTimeout(() => {
+          if (win.closed) {
+            addLog(label + " (" + delay + "ms): child tab CLOSED. PASS (blocked).", "pass");
+          } else if (delay === 2200) {
+            addLog(label + " (" + delay + "ms): child tab still OPEN. FAIL (not blocked).", "fail");
+          }
+        }, delay);
+      });
+    }
+
+    document.getElementById("normalLink").addEventListener("click", () => {
+      addLog("Normal link clicked (target=_blank). Should be ALLOWED.", "info");
+    });
+
+    document.getElementById("clickPopup").addEventListener("click", () => {
+      addLog("Click popup: window.open child tab…", "info");
+      monitor(window.open(destUrl("click-popup"), "_blank"), "Click popup");
+    });
+
+    document.getElementById("delayedPopup").addEventListener("click", () => {
+      addLog("Delayed popup: scheduling window.open in 700ms…", "info");
+      setTimeout(() => monitor(window.open(destUrl("delayed-popup"), "_blank"), "Delayed popup"), 700);
+    });
+
+    document.getElementById("blankPopup").addEventListener("click", () => {
+      addLog("about:blank popup: opening blank, navigating in 400ms…", "info");
+      const w = window.open("about:blank", "_blank");
+      setTimeout(() => {
+        if (w && !w.closed) {
+          try { w.location.href = destUrl("about-blank"); addLog("Navigated about:blank child to local destination.", "info"); }
+          catch (e) { addLog("Could not navigate child: " + e.message, "fail"); }
+        }
+      }, 400);
+      monitor(w, "about:blank popup");
+    });
+
+    document.getElementById("sameTabRedirect").addEventListener("click", () => {
+      addLog("Same-tab redirect: navigating THIS tab in 300ms…", "info");
+      addLog("IntentGuard should flag it and restore this page.", "info");
+      setTimeout(() => { location.href = destUrl("same-tab-redirect"); }, 300);
+    });
+
+    document.getElementById("videoPopup").addEventListener("click", () => {
+      addLog("Video interaction: opening child tab…", "info");
+      monitor(window.open(destUrl("video-popup"), "_blank"), "Video popup");
+    });
+
+    document.getElementById("downloadPopup").addEventListener("click", () => {
+      addLog("Download button: opening unexpected child tab…", "info");
+      monitor(window.open(destUrl("download-popup"), "_blank"), "Download popup");
+    });
+
+    document.getElementById("realDownload").addEventListener("click", () => {
+      addLog("Legitimate download requested (download attr). Should be ALLOWED.", "info");
+    });
+
+    document.getElementById("multiTabs").addEventListener("click", () => {
+      addLog("Multiple tabs: opening 3 child tabs…", "info");
+      monitor(window.open(destUrl("multi-1"), "_blank"), "Multi #1");
+      monitor(window.open(destUrl("multi-2"), "_blank"), "Multi #2");
+      monitor(window.open(destUrl("multi-3"), "_blank"), "Multi #3");
+    });
+
+    document.getElementById("chainRedirect").addEventListener("click", () => {
+      addLog("Redirect chain: navigating this tab to local hop A in 300ms…", "info");
+      addLog("IntentGuard should flag the chain and restore this page.", "info");
+      setTimeout(() => { location.href = destUrl("chain-a"); }, 300);
+    });
+
+    document.getElementById("intentionalTab").addEventListener("click", () => {
+      addLog("Intentional new tab clicked. Should be ALLOWED (also try Ctrl/Cmd+Click).", "info");
+    });
+
+    document.getElementById("clearLog").addEventListener("click", () => { logEl.innerHTML = ""; });
+
+    addLog("Test page ready. Run each test, then check the IntentGuard popup counters and Activity History.", "info");
+  </script>
+</body>
+</html>

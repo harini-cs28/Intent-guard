@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IntentGuard Security Dashboard</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <!-- Cinematic Dark Teal Atmospheric Backdrop -->
+  <div class="ambient-scene" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-noise"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Floating Translucent Vertical Sidebar -->
+    <aside class="glass-sidebar" aria-label="Primary sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <img src="assets/intentguard-logo.png" class="sidebar-logo" alt="IntentGuard logo" width="48" height="48">
+        </div>
+        <div class="brand-copy">
+          <strong>IntentGuard</strong>
+          <span>Browser Security</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard navigation">
+        <button class="nav-link active" data-section="overview" type="button"></button>
+        <button class="nav-link" data-section="protection" type="button"></button>
+        <button class="nav-link" data-section="activity" type="button"></button>
+        <button class="nav-link" data-section="blocked" type="button"></button>
+        <button class="nav-link" data-section="trusted" type="button"></button>
+        <button class="nav-link" data-section="settings" type="button"></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="glass-mini-card">
+          <div class="mini-status-row">
+            <span class="pulse-dot" id="sidebarDot"></span>
+            <span id="sidebarStatusLabel">Shields Online</span>
+          </div>
+          <small id="sidebarShieldCount">6 of 6 modules active</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Glass Workspace -->
+    <div class="main-stage">
+      <!-- Top Header -->
+      <header class="glass-header">
+        <div class="header-titles">
+          <span class="header-kicker">Welcome back</span>
+          <h1>IntentGuard Security Dashboard</h1>
+        </div>
+
+        <div class="header-controls">
+          <div class="header-search-wrap hidden" id="headerSearchWrap">
+            <input id="globalSearchInput" class="glass-input compact" type="search" placeholder="Search domains or events…" aria-label="Search domains or events">
+          </div>
+
+          <button id="headerSearchBtn" class="glass-icon-btn" type="button" title="Search security activity and domains" aria-label="Search"></button>
+
+          <button id="themeToggleBtn" class="glass-icon-btn" type="button" title="Toggle light / dark theme" aria-label="Toggle theme"></button>
+
+          <div class="notify-anchor">
+            <button id="headerNotifyBtn" class="glass-icon-btn" type="button" title="Recent security notifications" aria-label="Notifications">
+              <span class="notify-badge hidden" id="notifyBadge"></span>
+            </button>
+            <div id="notifyPopover" class="glass-popover hidden" role="dialog" aria-label="Recent notifications">
+              <div class="popover-head">
+                <strong>Recent Alerts</strong>
+                <button id="popoverViewAllBtn" class="glass-link-btn" type="button">View all</button>
+              </div>
+              <div id="popoverList" class="popover-list"></div>
+              <p id="popoverEmpty" class="popover-empty">No recent threats recorded.</p>
+            </div>
+          </div>
+
+          <button id="headerProfileBtn" class="glass-avatar-btn" type="button" title="IntentGuard Local Profile" aria-label="User profile"></button>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <main class="stage-content">
+        <!-- OVERVIEW -->
+        <section id="view-overview" class="dashboard-view">
+          <!-- Hero Section - Full Bleed with Text Overlay -->
+          <div class="hero-section">
+            <div class="hero-visual" id="heroVisual" aria-hidden="true">
+              <div class="hero-bg"></div>
+              <div class="hero-overlay"></div>
+              <div class="hero-shield"><span id="heroShieldIcon"></span></div>
+              <div class="hero-wave hero-wave-cyan"></div>
+              <div class="hero-wave hero-wave-violet"></div>
+              <div class="hero-particles" id="heroParticles"></div>
+            </div>
+            <div class="hero-content">
+              <div class="glass-chip">
+                <span class="pulse-dot"></span>
+                <span>REAL-TIME BROWSER SECURITY</span>
+              </div>
+              <h2 class="hero-heading">Your Browsing.<br>Protected.</h2>
+              <p class="hero-desc">
+                IntentGuard intelligently detects unwanted popups, deceptive redirects and suspicious browser navigation while you browse.
+              </p>
+            </div>
+          </div>
+
+          <!-- Two-Column Layout Below Hero -->
+          <div class="overview-grid">
+            <div class="overview-primary">
+              <!-- Main Protection Card -->
+              <article class="glass-panel main-protection-card" id="mainProtectionCard">
+                <div class="specular-sheen" aria-hidden="true"></div>
+                <div class="protection-card-inner">
+                  <div class="protection-card-left">
+                    <div class="hero-shield-badge" id="mainShieldIcon"></div>
+                    <div class="protection-copy">
+                      <div class="protection-title-row">
+                        <h3 id="mainProtectionTitle">Protection Active</h3>
+                        <span class="glass-status-pill" id="mainProtectionStatusPill">Status: You're protected</span>
+                      </div>
+                      <p class="protection-desc" id="mainProtectionDesc">
+                        Unwanted pop-up tabs are automatically detected and blocked.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="protection-toggle-wrap">
+                    <label class="liquid-switch" title="Toggle IntentGuard Protection">
+                      <input type="checkbox" id="masterToggle" checked>
+                      <span class="liquid-switch-track"></span>
+                    </label>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Security Analytics (4 staggered glass stat cards) -->
+              <div class="analytics-grid">
+                <article class="glass-panel stat-card stagger-1">
+                  <div class="stat-top">
+                    <span>Pop-ups Blocked</span>
+                    <span class="stat-svg" id="statIconPopups"></span>
+                  </div>
+                  <strong class="stat-number" id="statPopupsBlocked">0</strong>
+                  <small>Unwanted pop-up &amp; pop-under tabs</small>
+                </article>
+
+                <article class="glass-panel stat-card stagger-2">
+                  <div class="stat-top">
+                    <span>Suspicious Redirects</span>
+                    <span class="stat-svg" id="statIconRedirects"></span>
+                  </div>
+                  <strong class="stat-number" id="statSuspiciousRedirects">0</strong>
+                  <small>Cross-domain redirects flagged</small>
+                </article>
+
+                <article class="glass-panel stat-card stagger-3">
+                  <div class="stat-top">
+                    <span>Protected Tabs</span>
+                    <span class="stat-svg" id="statIconTabs"></span>
+                  </div>
+                  <strong class="stat-number" id="statProtectedTabs">0</strong>
+                  <small>Open web tabs guarded live</small>
+                </article>
+
+                <article class="glass-panel stat-card stagger-4">
+                  <div class="stat-top">
+                    <span>Trusted Websites</span>
+                    <span class="stat-svg" id="statIconTrusted"></span>
+                  </div>
+                  <strong class="stat-number" id="statTrustedWebsites">0</strong>
+                  <small>User-allowlisted domains</small>
+                </article>
+              </div>
+
+              <!-- Activity Section -->
+              <article class="glass-panel activity-card">
+                <div class="panel-header">
+                  <div>
+                    <h3>Recent Security Activity</h3>
+                    <p>Live events recorded by IntentGuard background protection</p>
+                  </div>
+                  <button class="glass-btn" id="overviewViewAllBtn" type="button">View All</button>
+                </div>
+                <div id="overviewActivityList" class="activity-feed"></div>
+                <div id="overviewActivityEmpty" class="empty-glass-state">
+                  <div class="empty-svg" id="overviewEmptyIcon"></div>
+                  <strong>No security events yet</strong>
+                  <p>Blocked pop-ups, suspicious redirects, trusted navigations, and blocklist actions will appear here.</p>
+                </div>
+              </article>
+            </div>
+
+            <!-- Right-Side Security Panel -->
+            <aside class="overview-rail" aria-label="Security telemetry panel">
+              <!-- Current Website -->
+              <article class="glass-panel rail-card">
+                <div class="rail-head">
+                  <span>Current Website</span>
+                  <span class="rail-icon" id="railIconSite"></span>
+                </div>
+                <strong class="rail-value" id="railCurrentSite">—</strong>
+                <div class="rail-foot">
+                  <span class="glass-pill" id="railSiteStatus">Monitoring active</span>
+                </div>
+              </article>
+
+              <!-- Real-time Protection -->
+              <article class="glass-panel rail-card">
+                <div class="rail-head">
+                  <span>Real-time Protection</span>
+                  <span class="rail-icon" id="railIconRealtime"></span>
+                </div>
+                <ul class="realtime-list" id="railRealtimeList"></ul>
+                <button class="glass-btn full-width" id="railConfigureBtn" type="button">Manage Shields</button>
+              </article>
+
+              <!-- Recently Blocked Domain -->
+              <article class="glass-panel rail-card">
+                <div class="rail-head">
+                  <span>Recently Blocked Domain</span>
+                  <span class="rail-icon" id="railIconBlocked"></span>
+                </div>
+                <strong class="rail-value" id="railLastBlocked">None yet</strong>
+                <small class="rail-sub" id="railLastBlockedTime">No unwanted domains intercepted yet</small>
+              </article>
+
+              <!-- Protection Summary -->
+              <article class="glass-panel rail-card">
+                <div class="rail-head">
+                  <span>Protection Summary</span>
+                  <span class="rail-icon" id="railIconSummary"></span>
+                </div>
+                <div class="summary-rows">
+                  <div class="summary-row">
+                    <span>Active Shields</span>
+                    <strong id="summaryShields">6 / 6</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Detection Window</span>
+                    <strong id="summaryWindow">2.0 s</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Blocklist Rules</span>
+                    <strong id="summaryBlocklist">0</strong>
+                  </div>
+                  <div class="summary-row">
+                    <span>Overlays Flagged</span>
+                    <strong id="summaryOverlays">0</strong>
+                  </div>
+                </div>
+              </article>
+            </aside>
+          </div>
+
+          <!-- Premium Glowing Feature Cards -->
+          <div class="feature-cards">
+            <article class="feature-card" style="--fc-gradient: linear-gradient(137deg, #FF3D77 0%, #FFB1CE 45%, #FF9D3C 100%); --fc-delay: 0.1s;">
+              <div class="feature-card-glow" aria-hidden="true"></div>
+              <div class="feature-card-inner">
+                <div class="feature-card-icon" data-icon="mousePointerClick" aria-hidden="true"></div>
+                <h3>Smart Interaction Monitoring</h3>
+                <p>Monitors browser interactions and identifies unexpected navigation triggered by website controls.</p>
+              </div>
+            </article>
+            <article class="feature-card" style="--fc-gradient: linear-gradient(137deg, #FFFFFF 0%, #7DD3FC 45%, #06B6D4 100%); --fc-delay: 0.2s;">
+              <div class="feature-card-glow" aria-hidden="true"></div>
+              <div class="feature-card-inner">
+                <div class="feature-card-icon" data-icon="shieldCheck" aria-hidden="true"></div>
+                <h3>Popup &amp; Pop-under Protection</h3>
+                <p>Detects unwanted popups, pop-unders and suspicious new tabs while preserving intentional browsing.</p>
+              </div>
+            </article>
+            <article class="feature-card" style="--fc-gradient: linear-gradient(137deg, #4361EE 0%, #E0AEFF 45%, #F72585 100%); --fc-delay: 0.3s;">
+              <div class="feature-card-glow" aria-hidden="true"></div>
+              <div class="feature-card-inner">
+                <div class="feature-card-icon" data-icon="zap" aria-hidden="true"></div>
+                <h3>Redirect Intelligence</h3>
+                <p>Tracks suspicious redirect chains, identifies unexpected navigation and helps protect the original browsing tab.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- PROTECTION -->
+        <section id="view-protection" class="dashboard-view hidden">
+          <div class="view-intro">
+            <h2>Protection Shields</h2>
+            <p>Configure individual real-time defense modules across tabs, video players, and links.</p>
+          </div>
+          <div class="protection-modules-grid" id="protectionGrid"></div>
+        </section>
+
+        <!-- ACTIVITY HISTORY -->
+        <section id="view-activity" class="dashboard-view hidden">
+          <div class="glass-panel section-panel">
+            <div class="panel-header wrap">
+              <div>
+                <h2>Activity History</h2>
+                <p>Complete log of blocked pop-ups, redirects, video overlays, and domain rules</p>
+              </div>
+              <div class="toolbar-group">
+                <input id="activitySearchInput" class="glass-input compact" type="search" placeholder="Filter by domain…">
+                <button id="clearActivityBtn" class="glass-btn danger" type="button">Clear History</button>
+              </div>
+            </div>
+
+            <div class="filter-pills" id="activityFilters">
+              <button class="filter-pill active" data-filter="all" type="button">All</button>
+              <button class="filter-pill" data-filter="popup" type="button">Pop-ups Blocked</button>
+              <button class="filter-pill" data-filter="redirect" type="button">Suspicious Redirects</button>
+              <button class="filter-pill" data-filter="overlay" type="button">Video Overlays</button>
+              <button class="filter-pill" data-filter="allowed" type="button">Allowed Navigations</button>
+              <button class="filter-pill" data-filter="blocked" type="button">Blocklist Rules</button>
+            </div>
+
+            <div class="glass-table-wrap">
+              <table class="glass-table" id="activityTable">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Website / Domain</th>
+                    <th>Source &amp; Trigger</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="activityTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="activityEmpty" class="empty-glass-state hidden">
+              <div class="empty-svg" id="activityEmptyIcon"></div>
+              <strong>No matching activity</strong>
+              <p>Try selecting a different filter or continue browsing with IntentGuard enabled.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOCKED WEBSITES -->
+        <section id="view-blocked" class="dashboard-view hidden">
+          <div class="glass-panel section-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Blocked Websites</h2>
+                <p>Domains added here are blocked at the network level and closed immediately if opened.</p>
+              </div>
+              <span class="glass-pill danger" id="blockedCountPill">0 domains</span>
+            </div>
+
+            <form id="blockedForm" class="domain-entry-form" novalidate>
+              <input id="blockedInput" class="glass-input" type="text" placeholder="Enter unwanted hostname, e.g. ads-example.com">
+              <button class="glass-btn primary" type="submit">Add to Blocklist</button>
+            </form>
+            <p id="blockedFeedback" class="form-feedback hidden"></p>
+
+            <ul id="blockedList" class="glass-domain-list"></ul>
+            <div id="blockedEmpty" class="empty-glass-state compact hidden">
+              <strong>No blocked websites configured</strong>
+              <p>Add ad or deceptive domains you want IntentGuard to block automatically.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRUSTED WEBSITES -->
+        <section id="view-trusted" class="dashboard-view hidden">
+          <div class="glass-panel section-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Trusted Websites</h2>
+                <p>Allowlisted domains bypass pop-under, overlay, and redirect alerts while browsing.</p>
+              </div>
+              <span class="glass-pill success" id="trustedCountPill">0 domains</span>
+            </div>
+
+            <form id="trustedForm" class="domain-entry-form" novalidate>
+              <input id="trustedInput" class="glass-input" type="text" placeholder="Enter trusted hostname, e.g. youtube.com">
+              <button class="glass-btn primary" type="submit">Add Trusted Website</button>
+            </form>
+            <p id="trustedFeedback" class="form-feedback hidden"></p>
+
+            <ul id="trustedList" class="glass-domain-list"></ul>
+            <div id="trustedEmpty" class="empty-glass-state compact hidden">
+              <strong>No trusted websites added</strong>
+              <p>Add domains you trust to record allowed navigations and skip friction checks.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="view-settings" class="dashboard-view hidden">
+          <div class="settings-grid">
+            <article class="glass-panel section-panel">
+              <h3>General Protection</h3>
+              <div class="setting-row">
+                <div>
+                  <strong>Master Protection</strong>
+                  <p>Enable or pause all IntentGuard defenses across Chrome.</p>
+                </div>
+                <label class="liquid-switch">
+                  <input type="checkbox" id="settingEnabled" checked>
+                  <span class="liquid-switch-track"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Silent Blocking Mode</strong>
+                  <p>Prevent and close unwanted ad tabs quietly without modals or page banners.</p>
+                </div>
+                <label class="liquid-switch">
+                  <input type="checkbox" id="settingSilentMode" checked>
+                  <span class="liquid-switch-track"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>JavaScript window.open() Interception</strong>
+                  <p>Pre-emptively block script-triggered popups during video player and close-button clicks.</p>
+                </div>
+                <label class="liquid-switch">
+                  <input type="checkbox" id="settingInterceptWindowOpen" checked>
+                  <span class="liquid-switch-track"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Pop-under Trap Protection</strong>
+                  <p>Immediately close unwanted tabs spawned after Close, Dismiss, or Skip interactions.</p>
+                </div>
+                <label class="liquid-switch">
+                  <input type="checkbox" id="settingPopunder" checked>
+                  <span class="liquid-switch-track"></span>
+                </label>
+              </div>
+            </article>
+
+            <article class="glass-panel section-panel">
+              <h3>Notifications &amp; Sensitivity</h3>
+              <div class="setting-row">
+                <div>
+                  <strong>On-Page Toast Notification</strong>
+                  <p>Show a subtle banner on the webpage when Silent Mode is off and a pop-up is closed.</p>
+                </div>
+                <label class="liquid-switch">
+                  <input type="checkbox" id="settingOnPageNotify">
+                  <span class="liquid-switch-track"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Browser Desktop Notifications</strong>
+                  <p>Send a Chrome desktop notification when Silent Mode is off and a tab is blocked.</p>
+                </div>
+                <label class="liquid-switch">
+                  <input type="checkbox" id="settingDesktopNotify">
+                  <span class="liquid-switch-track"></span>
+                </label>
+              </div>
+
+              <div class="sensitivity-block">
+                <strong>Detection Sensitivity</strong>
+                <p>Controls the correlation window after video or dismiss interactions.</p>
+                <div class="sensitivity-options" id="sensitivityOptions">
+                  <button class="sensitivity-option" data-sensitivity="low" type="button">
+                    <strong>Low (1.0 s)</strong>
+                    <span>Strict window</span>
+                  </button>
+                  <button class="sensitivity-option active" data-sensitivity="medium" type="button">
+                    <strong>Balanced (2.0 s)</strong>
+                    <span>Recommended</span>
+                  </button>
+                  <button class="sensitivity-option" data-sensitivity="high" type="button">
+                    <strong>High (2.8 s)</strong>
+                    <span>Delayed timers</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <strong>Clear Activity History</strong>
+                  <p>Erase recorded events and reset blocked counters to zero.</p>
+                </div>
+                <button class="glass-btn danger" id="settingsClearHistoryBtn" type="button">Clear History</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Reset Settings</strong>
+                  <p>Restore protection toggles and sensitivity to defaults.</p>
+                </div>
+                <button class="glass-btn" id="resetSettingsBtn" type="button">Reset Defaults</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="dashboardToast" class="glass-toast hidden" role="status"></div>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

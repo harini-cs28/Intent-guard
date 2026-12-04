@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IntentGuard — False-Positive &amp; Threat Detection Test Matrix</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #061A21;
+      color: #F8FAFC;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p.sub { margin: 0 0 20px; color: rgba(255,255,255,0.72); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #020C10;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    video { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .controls {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 46px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      display: flex; align-items: center; gap: 10px; padding: 0 12px;
+    }
+    .controls button {
+      border: 0; border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+      background: #0EA5E9; color: #FFFFFF; cursor: pointer;
+    }
+    .controls input[type="range"] { flex: 1; }
+    .ad-overlay {
+      position: absolute; inset: 0; background: rgba(4, 21, 27, 0.8);
+      display: flex; align-items: center; justify-content: center; z-index: 5;
+    }
+    .ad-overlay.hidden { display: none; }
+    .ad-box {
+      position: relative; width: min(340px, 90%); padding: 20px; border-radius: 14px;
+      background: #0F3440; border: 1px solid rgba(255,255,255,0.22);
+    }
+    .ad-x {
+      position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
+      border-radius: 50%; border: 0; background: rgba(255,255,255,0.18); color: #fff; cursor: pointer;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    th { color: rgba(255,255,255,0.65); font-size: 11px; text-transform: uppercase; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 9px;
+      padding: 7px 11px; font-size: 12.5px; font-weight: 600;
+      background: rgba(255,255,255,0.1); color: #FFFFFF; text-decoration: none; cursor: pointer;
+    }
+    .btn.allow { background: rgba(74, 222, 128, 0.16); border-color: rgba(74, 222, 128, 0.36); }
+    .btn.block { background: rgba(251, 113, 133, 0.18); border-color: rgba(251, 113, 133, 0.38); }
+    .log {
+      font-family: Consolas, monospace; font-size: 12px;
+      background: #031015; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 10px; height: 220px; overflow-y: auto; white-space: pre-wrap;
+    }
+    .pass { color: #4ADE80; }
+    .fail { color: #FB7185; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>IntentGuard — False-Positive &amp; Detection Accuracy Test Site</h1>
+    <p class="sub">Verifies intentional navigation (ChatGPT, YouTube, normal links, normal buttons) is ALWAYS allowed, while unwanted video/close/ad-redirect popups are blocked silently.</p>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>9-Case Verification Matrix</h2>
+          <table>
+            <thead>
+              <tr><th>Test Case</th><th>Action</th><th>Expected</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Open ChatGPT intentionally</td>
+                <td><a class="btn allow" href="https://chatgpt.com" target="_blank" rel="noopener">Open ChatGPT</a></td>
+                <td>Allow</td>
+              </tr>
+              <tr>
+                <td>2. Open YouTube intentionally</td>
+                <td><a class="btn allow" href="https://www.youtube.com" target="_blank" rel="noopener">Open YouTube</a></td>
+                <td>Allow</td>
+              </tr>
+              <tr>
+                <td>3. Click normal external link</td>
+                <td><a class="btn allow" href="https://example.com" target="_blank" rel="noopener">Normal Link (example.com)</a></td>
+                <td>Allow</td>
+              </tr>
+              <tr>
+                <td>4. Click video Play (no popup)</td>
+                <td><button class="btn allow" id="safePlayBtn" type="button">Play Safe Video</button></td>
+                <td>Allow playback</td>
+              </tr>
+              <tr>
+                <td>5. Click video Play (ad tab opens)</td>
+                <td><button class="btn block" id="trapPlayBtn" type="button">Play (Ad Trap)</button></td>
+                <td>Block ad tab</td>
+              </tr>
+              <tr>
+                <td>6. Click deceptive Close (ad tab opens)</td>
+                <td><button class="btn block" id="showAdOverlayBtn" type="button">Show Ad Overlay</button></td>
+                <td>Block ad tab</td>
+              </tr>
+              <tr>
+                <td>7. Click Full Screen (ad tab opens)</td>
+                <td><button class="btn block" id="trapFsBtn" type="button">Full Screen (Ad Trap)</button></td>
+                <td>Block ad tab</td>
+              </tr>
+              <tr>
+                <td>8. Click a normal button</td>
+                <td><button class="btn allow" id="normalBtn" type="button">Normal Button (Open Docs)</button></td>
+                <td>Allow</td>
+              </tr>
+              <tr>
+                <td>9. Redirect to unwanted ad domain</td>
+                <td><button class="btn block" id="redirectTrapBtn" type="button">Trigger Ad Redirect</button></td>
+                <td>Detect &amp; recover</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Interactive Demo Video Player</h2>
+          <div class="player-wrap" id="playerWrap">
+            <video id="demoVideo" autoplay muted playsinline></video>
+            <div class="controls">
+              <button type="button" id="playerPlayToggle">Pause</button>
+              <input type="range" min="0" max="100" value="30" aria-label="Video timeline">
+              <button type="button" id="playerFsBtn">Full Screen</button>
+            </div>
+            <div id="adOverlay" class="ad-overlay hidden">
+              <div class="ad-box">
+                <button type="button" id="deceptiveCloseX" class="ad-x" aria-label="Close ad">×</button>
+                <strong style="display:block;margin-bottom:6px;">Sponsored Overlay</strong>
+                <p style="margin:0 0 12px;font-size:12.5px;color:rgba(255,255,255,0.75);">Clicking × attempts to open an ad tab.</p>
+                <button type="button" id="deceptiveCloseBtn" class="btn block">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Test Log</h2>
+          <div class="log" id="logEl"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById("logEl");
+    function addLog(msg, cls = "") {
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      logEl.append(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    const video = document.getElementById("demoVideo");
+    const canvas = document.createElement("canvas");
+    canvas.width = 480; canvas.height = 270;
+    const ctx = canvas.getContext("2d");
+    let frame = 0;
+    (function loop() {
+      if (!video.paused) frame++;
+      ctx.fillStyle = "#061A21";
+      ctx.fillRect(0, 0, 480, 270);
+      ctx.fillStyle = "#5CE1E6";
+      ctx.beginPath();
+      ctx.arc(60 + (frame * 3) % 360, 135, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "16px Arial";
+      ctx.fillText(`Frame ${frame} (${video.paused ? "Paused" : "Playing"})`, 24, 40);
+      requestAnimationFrame(loop);
+    })();
+    if (canvas.captureStream) {
+      video.srcObject = canvas.captureStream(30);
+      video.play().catch(() => {});
+    }
+
+    function monitorPopup(win, label, expectBlocked) {
+      if (win === null) {
+        addLog(`${label}: ${expectBlocked ? "PASS — Prevented before tab creation" : "FAIL — Unexpectedly prevented"}`, expectBlocked ? "pass" : "fail");
+        return;
+      }
+      setTimeout(() => {
+        const closed = Boolean(win.closed);
+        if (expectBlocked) {
+          addLog(`${label}: ${closed ? "PASS — Unwanted tab closed" : "FAIL — Tab remained open"}`, closed ? "pass" : "fail");
+        } else {
+          addLog(`${label}: ${!closed ? "PASS — Legitimate tab remained open" : "FAIL — Legitimate tab closed"}`, !closed ? "pass" : "fail");
+        }
+      }, 1000);
+    }
+
+    document.getElementById("safePlayBtn").addEventListener("click", () => {
+      if (video.paused) video.play().catch(() => {}); else video.pause();
+      addLog("Test 4 (Safe Play): Playback toggled with no popup. PASS.", "pass");
+    });
+
+    function runAdPlayTrap() {
+      if (video.paused) video.play().catch(() => {}); else video.pause();
+      const w = window.open("ad-simulation.html?case=ads-play-trap", "_blank");
+      monitorPopup(w, "Test 5 (Play Ad Trap)", true);
+    }
+    document.getElementById("trapPlayBtn").addEventListener("click", runAdPlayTrap);
+    document.getElementById("playerPlayToggle").addEventListener("click", runAdPlayTrap);
+
+    document.getElementById("showAdOverlayBtn").addEventListener("click", () => {
+      document.getElementById("adOverlay").classList.remove("hidden");
+    });
+
+    function runCloseTrap() {
+      document.getElementById("adOverlay").classList.add("hidden");
+      const w = window.open("ad-simulation.html?case=ads-close-trap", "_blank");
+      monitorPopup(w, "Test 6 (Deceptive Close)", true);
+    }
+    document.getElementById("deceptiveCloseX").addEventListener("click", runCloseTrap);
+    document.getElementById("deceptiveCloseBtn").addEventListener("click", runCloseTrap);
+
+    function runFsTrap() {
+      const wrap = document.getElementById("playerWrap");
+      if (!document.fullscreenElement && wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+      const w = window.open("ad-simulation.html?case=ads-fullscreen-trap", "_blank");
+      monitorPopup(w, "Test 7 (Fullscreen Ad Trap)", true);
+    }
+    document.getElementById("trapFsBtn").addEventListener("click", runFsTrap);
+    document.getElementById("playerFsBtn").addEventListener("click", runFsTrap);
+
+    document.getElementById("normalBtn").addEventListener("click", () => {
+      const w = window.open("https://example.com/?docs=1", "_blank");
+      monitorPopup(w, "Test 8 (Normal Button -> Legit Site)", false);
+    });
+
+    document.getElementById("redirectTrapBtn").addEventListener("click", () => {
+      addLog("Test 9: Simulating unwanted ad redirect on current tab...");
+      setTimeout(() => {
+        location.href = new URL("ad-simulation.html?case=ads-redirect-trap", location.href).href;
+      }, 150);
+    });
+
+    addLog("Test matrix loaded. Try opening ChatGPT/YouTube/Normal links and ad traps.");
+  </script>
+</body>
+</html>
